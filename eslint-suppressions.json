@@ -19885,41 +19885,8 @@
     }
   },
   "app/views/forms/view/record-loader-ng-v.js": {
-    "@stylistic/comma-dangle": {
-      "count": 1
-    },
-    "@stylistic/comma-spacing": {
-      "count": 1
-    },
-    "@stylistic/eol-last": {
-      "count": 1
-    },
-    "@stylistic/indent": {
-      "count": 19
-    },
-    "@stylistic/no-trailing-spaces": {
-      "count": 1
-    },
-    "@stylistic/padded-blocks": {
-      "count": 1
-    },
-    "@stylistic/quotes": {
-      "count": 6
-    },
-    "@stylistic/semi": {
-      "count": 3
-    },
-    "@stylistic/space-before-blocks": {
-      "count": 1
-    },
-    "@stylistic/space-before-function-paren": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
-    },
-    "object-shorthand": {
-      "count": 1
     }
   },
   "app/views/forms/view/record-loader.directive.js": {
