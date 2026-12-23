@@ -14716,7 +14716,7 @@
   },
   "app/views/forms/edit/chm/edit-chm-marine-ebsa.vue": {
     "@stylistic/arrow-spacing": {
-      "count": 26
+      "count": 23
     },
     "@stylistic/eol-last": {
       "count": 1
@@ -14725,7 +14725,7 @@
       "count": 1
     },
     "@stylistic/indent": {
-      "count": 156
+      "count": 133
     },
     "@stylistic/key-spacing": {
       "count": 13
@@ -14737,31 +14737,28 @@
       "count": 27
     },
     "@stylistic/no-multiple-empty-lines": {
-      "count": 7
-    },
-    "@stylistic/no-tabs": {
       "count": 6
     },
     "@stylistic/no-trailing-spaces": {
-      "count": 165
+      "count": 162
     },
     "@stylistic/object-curly-spacing": {
       "count": 7
     },
     "@stylistic/quotes": {
-      "count": 23
+      "count": 9
     },
     "@stylistic/semi": {
-      "count": 68
+      "count": 67
     },
     "@stylistic/space-before-blocks": {
-      "count": 7
+      "count": 6
     },
     "@stylistic/space-infix-ops": {
-      "count": 13
+      "count": 10
     },
     "@stylistic/spaced-comment": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
@@ -14782,7 +14779,7 @@
       "count": 1
     },
     "no-param-reassign": {
-      "count": 2
+      "count": 1
     },
     "no-return-assign": {
       "count": 1

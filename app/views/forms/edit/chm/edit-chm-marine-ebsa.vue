@@ -464,7 +464,7 @@
     
 </template>
 <script setup>
-    import { computed, inject, watch, shallowRef, onMounted, ref} from 'vue';
+    import { computed, inject, watch, shallowRef, ref} from 'vue';
     import "~/components/scbd-angularjs-controls/form-control-directives/km-form-languages.js"  
     import { sanitizeDocument } from '~/services/filters/common';
     import { mapConfig } from '~/views/forms/view/chm/leaflet/config.js'; 
@@ -477,6 +477,7 @@
     import SolrApi       from "~/api/thesaurus.js";
     import { useRealm } from  '~/services/composables/realm.js';
     import { onBuildDocumentSelectorQuery } from '~/services/solr/queries.js';
+    import { clearUnselectedAssessments, mergeAssessments } from './marine-ebsa-assessments';
     import L from 'leaflet';
  
     const realm = useRealm();
@@ -522,34 +523,12 @@
          getCleanDocument
     }); 
 
-    onMounted(() => {
-        //BF. trick leaflet to resize to render the map
-        // window.dispatchEvent(new Event('resize'));
-        // document.value.gisFiles=  document.value.gisFiles || [];  
-        // console.log('hello')
-        // // loadShapes (document.value?.gisFiles).then(()=>{
-        //     setTimeout(()=>{
-        //         //BF. trick leaflet to resize to render the map
-        //         window.dispatchEvent(new Event('resize'));
-        //         console.log('resize')
-        //     }, 1500); 
-        // });
-
-
-        initAssessments();
-    });
-
-    const initAssessments=()=> {
-        document.value.assessments=[
-                { selected: false, identifier: "criteria1", title: t("c1") },
-				{ selected: false, identifier: "criteria2", title: t("c2") },
-				{ selected: false, identifier: "criteria3", title: t("c3") },
-				{ selected: false, identifier: "criteria4", title: t("c4") },
-				{ selected: false, identifier: "criteria5", title: t("c5") },
-				{ selected: false, identifier: "criteria6", title: t("c6") },
-				{ selected: false, identifier: "criteria7", title: t("c7") }
-        ]
-    }
+    // The form can mount before the record is loaded, so merge again when the document is replaced.
+    watch(document, (doc) => {
+        if (doc?.header) {
+            doc.assessments = mergeAssessments(doc.assessments, t);
+        }
+    }, { immediate: true });
 
     watch(()=>document.value.gisFiles, (newVal, oldVal)=> { 
         if(!newVal?.length){
@@ -608,13 +587,8 @@
     }
 
 
-    const onAssessmentChange=()=>{
-        document.value.assessments.forEach((assessment) => {            
-            if (!assessment.selected){
-                assessment.justification = undefined;
-                assessment.level = undefined;
-            }
-        });
+    const onAssessmentChange = () => {
+        clearUnselectedAssessments(document.value.assessments);
     }
 
 
