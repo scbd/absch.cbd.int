@@ -1,7 +1,7 @@
 export interface EbsaAssessment {
   identifier: string
   title?: string
-  // Checkbox state of the edit form. The API does not store it.
+  // Checkbox state of the edit form. Published records do not have it.
   selected?: boolean
   level?: string
   justification?: Record<string, string>
@@ -17,6 +17,8 @@ function hasRating (assessment?: EbsaAssessment): boolean {
 }
 
 // One row per EBSA criterion, keeping what the record already holds.
+// The form must keep using the row object as v-for key: v-vue-ng binds its
+// handlers once, so a reused row would write to a stale object.
 export function mergeAssessments (
   saved: EbsaAssessment[] | undefined,
   translate: (key: string)=> string
