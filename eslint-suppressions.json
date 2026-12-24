@@ -1166,7 +1166,7 @@
   },
   "app/assets/widgets.js": {
     "@stylistic/arrow-spacing": {
-      "count": 4
+      "count": 2
     },
     "@stylistic/block-spacing": {
       "count": 3
@@ -1178,22 +1178,22 @@
       "count": 1
     },
     "@stylistic/indent": {
-      "count": 145
+      "count": 122
     },
     "@stylistic/key-spacing": {
       "count": 4
     },
     "@stylistic/keyword-spacing": {
-      "count": 17
+      "count": 12
     },
     "@stylistic/no-multi-spaces": {
-      "count": 3
+      "count": 2
     },
     "@stylistic/no-multiple-empty-lines": {
       "count": 3
     },
     "@stylistic/no-trailing-spaces": {
-      "count": 19
+      "count": 14
     },
     "@stylistic/object-curly-spacing": {
       "count": 6
@@ -1205,16 +1205,16 @@
       "count": 1
     },
     "@stylistic/semi": {
-      "count": 52
+      "count": 46
     },
     "@stylistic/space-before-blocks": {
-      "count": 21
+      "count": 14
     },
     "@stylistic/space-before-function-paren": {
-      "count": 11
+      "count": 9
     },
     "@stylistic/space-infix-ops": {
-      "count": 3
+      "count": 2
     },
     "@stylistic/spaced-comment": {
       "count": 3
@@ -1226,10 +1226,10 @@
       "count": 4
     },
     "eqeqeq": {
-      "count": 5
+      "count": 1
     },
     "no-var": {
-      "count": 18
+      "count": 15
     },
     "object-shorthand": {
       "count": 4
