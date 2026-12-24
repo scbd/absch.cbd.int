@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { setFrameOptions } from '../../middlewares/frame-options.js';
 
-function run(url: string) {
+function run(url: string, query: Record<string, unknown> = {}) {
   const headers: Record<string, string> = {};
   const res = { setHeader: (name: string, value: string) => { headers[name] = value; } };
-  setFrameOptions({ url }, res);
+  setFrameOptions({ url, query }, res);
   return headers;
 }
 
@@ -29,8 +29,9 @@ describe('setFrameOptions', () => {
   });
 
   it('ignores bracketed embed keys that qs unwraps but the client does not', () => {
-    expect(run('/en/search?[embed]=true')).toEqual({});
-    expect(run('/en/database/abc?%5Bembed%5D=true')).toEqual({});
+    // { embed: 'true' } is what qs puts in req.query for these URLs
+    expect(run('/en/search?[embed]=true', { embed: 'true' })).toEqual({});
+    expect(run('/en/database/abc?%5Bembed%5D=true', { embed: 'true' })).toEqual({});
   });
 
   it('covers the pre-redirect URL without a language prefix', () => {
