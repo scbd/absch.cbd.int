@@ -4,9 +4,8 @@
 // article visit, and a page can load both the CHM and ABSCH/BCH widgets.js.
 // Only window.scbdChWidgetMessageListener is shared, so one listener serves
 // every execution.
-(function(){
-
-const defaultOrigin = scriptOrigin(document.currentScript) || findOrigin() || 'https://absch.cbddev.xyz';
+(function () {
+  const defaultOrigin = scriptOrigin(document.currentScript) || findOrigin() || 'https://absch.cbddev.xyz'
 
 function embedIFrame(widget, options){
 
@@ -21,73 +20,75 @@ function embedIFrame(widget, options){
     iframe.setAttribute('height', options.height||500);
     iframe.setAttribute('frameborder', '0');
     iframe.setAttribute('scrolling', 'no');
-    iframe.setAttribute('data-scbd-widget', '');
+    iframe.setAttribute('data-scbd-widget', '')
 
     widget.parentNode.replaceChild(iframe, widget);
 
     // One listener per window, however many iframes or script runs.
-    if(!window.scbdChWidgetMessageListener){
-        window.scbdChWidgetMessageListener = onWidgetMessage;
-        window.addEventListener('message', onWidgetMessage);
+    if (typeof window.scbdChWidgetMessageListener !== 'function') {
+      window.scbdChWidgetMessageListener = onWidgetMessage
+      window.addEventListener('message', onWidgetMessage)
     }
-}
+  }
 
-function onWidgetMessage(evt){
-    if(!isTrustedOrigin(evt.origin) || !evt.data || typeof evt.data != 'string')
-        return;
+  function onWidgetMessage (evt) {
+    if (!isTrustedOrigin(evt.origin) || !evt.data || typeof evt.data !== 'string') {
+      return
+    }
 
-    var data;
-    try { data = JSON.parse(evt.data); } catch (e) { return; }
-    if(!data || data.type != 'setClientHeight')
-        return;
+    let data
+    try { data = JSON.parse(evt.data) } catch { return }
+    if (!data || data.type !== 'setClientHeight') {
+      return
+    }
 
     const iframe = [...document.querySelectorAll('iframe[data-scbd-widget]')]
-                    .find(e=>e.name == data.iframe && e.contentWindow == evt.source);
+      .find((e) => e.name === data.iframe && e.contentWindow === evt.source)
     // the message must come from the iframe's own provider origin
-    if(!iframe || scriptOrigin(iframe) != evt.origin)
-        return;
+    if (!iframe || scriptOrigin(iframe) !== evt.origin) {
+      return
+    }
 
-    const height = Number(data.height);
-    iframe.setAttribute('height', (isFinite(height) && height > 0) ? (height+20) : iframe.height);
-}
+    const height = Number(data.height)
+    iframe.setAttribute('height', (isFinite(height) && height > 0) ? (height + 20) : iframe.height)
+  }
 
-function isTrustedOrigin(value){
+  // localhost is trusted only when the host page itself is on localhost
+  function isTrustedOrigin (value) {
     try {
-        const url = new URL(value);
-        if(url.hostname == 'localhost')
-            return /^https?:$/.test(url.protocol);
-        return url.protocol == 'https:' &&
-            (/\.cbd\.int$/i.test(url.hostname) || /\.cbddev\.xyz$/i.test(url.hostname));
-    } catch (e) {
-        return false;
+      const url = new URL(value)
+      if (url.hostname === 'localhost') {
+        return window.location.hostname === 'localhost' && /^https?:$/.test(url.protocol)
+      }
+      return url.protocol === 'https:' &&
+        (/\.cbd\.int$/i.test(url.hostname) || /\.cbddev\.xyz$/i.test(url.hostname))
+    } catch {
+      return false
     }
-}
+  }
 
-function scriptOrigin(element){
-    if(!element || !element.src)
-        return;
+  // the trusted origin of a URL, upgrading http to https except on localhost
+  function trustedOrigin (value) {
     try {
-        const url = new URL(element.src);
-        return isTrustedOrigin(url.origin) ? url.origin : undefined;
-    } catch (e) {
-        return undefined;
+      const url = new URL(value)
+      if (url.protocol === 'http:' && url.hostname !== 'localhost') {
+        url.protocol = 'https:'
+      }
+      return isTrustedOrigin(url.origin) ? url.origin : undefined
+    } catch {
+      return undefined
     }
-}
+  }
 
-// A placeholder with a data-url from a trusted clearing-house belongs to that
-// provider, whichever widgets.js happens to process it.
-function widgetOrigin(widget, fallback){
-    if(widget.dataset.url){
-        try {
-            const urlOrigin = new URL(widget.dataset.url).origin;
-            if(isTrustedOrigin(urlOrigin))
-                return urlOrigin;
-        } catch (e) {
-            // invalid URL: handled by initWidget
-        }
-    }
-    return fallback;
-}
+  function scriptOrigin (element) {
+    return trustedOrigin(element?.src)
+  }
+
+  // A placeholder with a data-url from a trusted clearing-house belongs to that
+  // provider, whichever widgets.js happens to process it.
+  function widgetOrigin (widget, fallback) {
+    return trustedOrigin(widget.dataset.url) || fallback
+  }
 
 function embedRecord(){
     // if(!id)id, options
@@ -99,7 +100,7 @@ function embedRecord(){
         if (Object.hasOwnProperty.call(widgetInfo, key)) {
             const widget = widgetInfo[key];                
             if(widget.dataset.type == 'record' && widget.dataset.recordId){            
-                var iframeSrc = `${defaultOrigin}/database/${widget.dataset.recordId}?embed=true`
+                const iframeSrc = `${defaultOrigin}/database/${widget.dataset.recordId}?embed=true`
                 var width = getAttributeValue(widget, 'width') || '100%';
                 var height = getAttributeValue(widget, 'height') || '500';
                 
@@ -145,13 +146,13 @@ function onReady(callbackFunc) {
     }
 }
 
-function initWidget(runOrigin){
+function initWidget (runOrigin) {
     const widgets = findScbdWidgets();
     
     for (var key in widgets) {
         if (Object.hasOwnProperty.call(widgets, key)) {
             const widget = widgets[key];   
-            const origin = widgetOrigin(widget, runOrigin);
+            const origin = widgetOrigin(widget, runOrigin)
             const locale = widget.dataset.locale || 'en'        
             if(widget.dataset.accessKey || widget.dataset.legacySchema || widget.dataset.legacyCountries || widget.dataset.url){            
 
@@ -163,7 +164,7 @@ function initWidget(runOrigin){
                 if(widget.dataset.url){
                     try {
                         const dataUrl = new URL(widget.dataset.url);
-                        if(dataUrl.origin == origin){
+                        if (trustedOrigin(widget.dataset.url) === origin) {
                             const safeParams = new URLSearchParams();
                             safeParams.set('embed', 'true');
                             
@@ -241,8 +242,9 @@ function findOrigin(){
     for (let i = 0; i < scripts.length; i++) {
         const element = scripts[i];
         const origin = scriptOrigin(element);
-        if(origin && /\/widgets\.js/.test(new URL(element.src).pathname))
-            return origin;
+        if (origin && /\/widgets\.js/.test(new URL(element.src).pathname)) {
+          return origin
+        }
     }
 }
 
@@ -251,7 +253,6 @@ function findOrigin(){
 //     embedCountryProfile,
 //     embedSearchResult
 // }
-onReady(function(){ initWidget(defaultOrigin); });
-
-})();
+onReady(function () { initWidget(defaultOrigin) })
+})()
     
