@@ -49,23 +49,41 @@ Full text: https://github.com/multica-ai/andrej-karpathy-skills/blob/main/skills
 ```bash
 yarn dev          # build + watch (dev, English only)
 yarn build        # full production build (all 6 locales: en, es, fr, ar, ru, zh)
-yarn lint         # run ESLint on app/
+yarn lint         # run ESLint on app/ (~12s)
 yarn lint:fix     # run ESLint with auto-fix
+yarn lint:prune   # lint + drop retired entries from eslint-suppressions.json
+yarn test         # run the vitest suite (~1s)
 yarn typecheck    # vue-tsc type-check (no emit)
 node server.js    # start Express server (requires env vars below)
 ```
 
 Required env vars for the server: `CLEARINGHOUSE` (`ABS` or `BCH`) and `CLEARINGHOUSE_HOST` (e.g. `absch.local`).
 
+## Lint debt (ratchet)
+
+Lint runs in CI on every push and blocks the image build — run `yarn lint`
+before handing work to a human; it takes seconds.
+
+- `eslint-suppressions.json` is recorded debt, per file and per rule — not a
+  blanket disable. Existing debt passes; a **new** violation of a suppressed
+  rule in the same file fails, as does any violation of a rule not in the
+  baseline.
+- **Never add suppressions to get a build green.** `--suppress-all` and
+  `--suppress-rule` re-baseline; they are not fixes. That is the one
+  prohibited move.
+- When you touch a file that carries suppressions, fix what you reasonably
+  can, then run `yarn lint:prune` — it fails on new violations and drops the
+  entries you retired in one go. Commit the shrunk `eslint-suppressions.json`
+  with your change. That is how the count ratchets down.
+
 ## Tests
 
-There is **no automated test suite wired up yet** — `vitest` is not installed and
-there are no spec files. UI validation is done manually via the browser.
+**vitest** is wired up: specs live under `test/**/*.spec.ts` and run with
+`yarn test`, locally and in CI (CI blocks the image build on them). Coverage
+is still thin, so UI validation is largely still manual via the browser.
 
-The migration plan intends **vitest** as services and filters are inverted to Vue:
-new service-level tests go under `test/**/*.spec.ts` and ship in the same PR (see
-the migration ratchet under *Architecture*). Wire up vitest before relying on a
-`yarn vitest` command.
+As services and filters are inverted to Vue, new service-level tests ship in
+the same PR (see the migration ratchet under *Architecture*).
 
 ## SCBD agent suite
 
@@ -137,7 +155,7 @@ The codebase is mid-migration from AngularJS to a pure Vue 3 app. See [`docs/MIG
 
 **Ratchets — apply to all new code:**
 - No new AngularJS directives, controllers, or components.
-- No new Vue forms that wrap an ng km-control through the Bridge.
+- Bridging an *existing* ng km-control into a new Vue form (`v-vue-ng:...`) is fine — every recent form does this, and porting a control to native Vue only happens when that form's needs justify the cost (a genuinely new control with no ng equivalent, e.g. one built purely in Vue).
 - No new `$injector` escapes in Vue code.
 - Feature work that touches an ng view should migrate it to Vue rather than patch it.
 - Every newly inverted service or filter ships with vitest tests in the same PR.

@@ -7,11 +7,11 @@
             #
           </th>
           <th class="bi-pin bi-pin--1 bi-grp" rowspan="2">
-            {{ t('bulkImport.status', 'Status') }}
+            {{ t('bulkImport.rowStatus', 'Row status') }}
           </th>
           <th
             v-for="(key, i) in pinnedColumnKeys" :key="key"
-            :class="`bi-pin bi-pin--${i + 2} bi-grp`" rowspan="2"
+            :class="[`bi-pin bi-pin--${i + 2} bi-grp`, { 'bi-col--required': requiredKeys.has(key) }]" rowspan="2"
           >
             {{ t(key, key) }}
           </th>
@@ -40,9 +40,9 @@
           <td class="bi-pin bi-pin--1">
             <span
               v-if="progressByRow.get(row.rowIndex)"
-              class="bi-stat" :class="`bi-stat--${progressByRow.get(row.rowIndex)?.status}`"
+              class="bi-stat" :class="`bi-stat--${rowStatus(row.rowIndex)}`"
             >
-              <span class="bi-stat__dot" />{{ progressByRow.get(row.rowIndex)?.status }}
+              <span class="bi-stat__dot" />{{ rowStatus(row.rowIndex) }}
             </span>
             <span v-else class="bi-stat" :class="`bi-stat--${row.status}`">
               <span class="bi-stat__dot" />{{ row.status }}
@@ -52,8 +52,17 @@
             </div>
           </td>
 
-          <td v-for="(key, i) in pinnedColumnKeys" :key="key" :class="`bi-pin bi-pin--${i + 2}`">
+          <td
+            v-for="(key, i) in pinnedColumnKeys" :key="key"
+            :class="[`bi-pin bi-pin--${i + 2}`, { 'bi-cell--err': cellHasError(row, key), 'bi-cell--warn': cellHasWarn(row, key) }]"
+          >
             {{ row.cells[key]?.display ?? '' }}
+            <span
+              v-if="cellHasError(row, key) || cellHasWarn(row, key)"
+              class="bi-cellnote" :class="cellHasError(row, key) ? 'bi-cellnote--err' : 'bi-cellnote--warn'"
+            >
+              {{ row.cells[key]?.errors[0]?.message }}
+            </span>
           </td>
 
           <td
@@ -118,6 +127,12 @@ const { t } = useI18n()
 
 const progressByRow = computed(() => new Map(props.rowProgressList.map(p => [p.rowIndex, p])))
 
+// a publish result takes over from the draft-save result once the workflow has been tried
+function rowStatus (rowIndex: number): string | undefined {
+  const progress = progressByRow.value.get(rowIndex)
+  return progress?.publish ?? progress?.status
+}
+
 function cellHasError (row: PreviewRow, key: string): boolean {
   return row.cells[key]?.errors.some(e => e.level === 'error') ?? false
 }
@@ -157,7 +172,7 @@ function isLongText (v: string): boolean {
   border: 1px solid rgba(255,255,255,.08);
   vertical-align: top;
 }
-.bi-table td { border-color: var(--line-2); }
+.bi-table td { border-color: var(--line-2); border-bottom-color: #c6d2d9; }
 .bi-table th, .bi-table td { cursor: default; }
 .bi-table::before, .bi-table::after,
 .bi-table th::before, .bi-table th::after,
@@ -173,7 +188,7 @@ function isLongText (v: string): boolean {
   color: var(--ink-2, #3c4e57); font-weight: 600; font-size: 11px;
   padding: 8px 13px; border-bottom: 1px solid var(--line, #dde4e8);
 }
-.bi-col--required::after { content: ' *'; color: var(--orange); }
+.bi-table th.bi-col--required::after { display: inline !important; content: ' *' !important; color: var(--orange); }
 .bi-table__grp-row th { position: sticky; top: 0; z-index: 3; }
 .bi-table__col-row th { position: sticky; top: 33px; z-index: 3; }
 .bi-pin { position: sticky; z-index: 2; background: #fff; }
@@ -211,6 +226,10 @@ function isLongText (v: string): boolean {
 .bi-stat--warn  .bi-stat__dot { background: var(--warn); }
 .bi-stat--error { color: var(--danger); }
 .bi-stat--error .bi-stat__dot { background: var(--danger); }
+.bi-stat--published { color: var(--ok); }
+.bi-stat--published .bi-stat__dot { background: var(--ok); }
+.bi-stat--draft { color: var(--warn); }
+.bi-stat--draft .bi-stat__dot { background: var(--warn); }
 .bi-stat--pending { color: #888; }
 .bi-stat--pending .bi-stat__dot { background: #bbb; }
 .bi-push-err { font-size: .72rem; color: var(--danger); margin-top: 3px; line-height: 1.3; white-space: normal; max-width: 200px; }
