@@ -120,6 +120,23 @@ for (const clearingHouse of ['absch', 'bch', 'chm']) {
       });
     }
 
+    for (const [route, status] of [['/search?embed=true', 302], ['/en/search?embed=true', 200]]) {
+      test(`GET ${route} is frameable by the listed embedders`, async () => {
+        const res = await get(`${server.baseUrl}${route}`);
+        assert.equal(res.status, status);
+        assert.equal(res.headers.get('x-frame-options'), 'ALLOW');
+        assert.match(res.headers.get('content-security-policy'), /^frame-ancestors /);
+      });
+    }
+
+    for (const route of ['/en/search', '/en/search?embed=false', '/en/register?embed=true', '/en/search?[embed]=true']) {
+      test(`GET ${route} sends no framing headers`, async () => {
+        const res = await get(`${server.baseUrl}${route}`);
+        assert.equal(res.headers.get('x-frame-options'), null);
+        assert.equal(res.headers.get('content-security-policy'), null);
+      });
+    }
+
     test('GET /robots.txt and /version', async () => {
       assert.equal((await get(`${server.baseUrl}/robots.txt`)).status, 200);
       const res = await get(`${server.baseUrl}/version`);
