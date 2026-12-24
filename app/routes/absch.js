@@ -36,6 +36,8 @@ const abschRouteUrls = {
    pdf_templates_contacts_schema                  : { component: ()=>asyncLogError(import('~/views/pdf-templates/abs-contacts-pdf')) },
    pdf_templates_checkpoint_communique_documentId : { component: ()=>asyncLogError(import('~/views/pdf-templates/checkpoint-communique')) },
    pdf_templates_ircc_documentId                  : { component: ()=>asyncLogError(import('~/views/pdf-templates/ircc')) },
+   explore                               : { component: ()=>asyncLogError(import('~/views/explore/explore')) },
+   
 };
 
 app.config(["$routeProvider", function ($routeProvider) {
@@ -78,6 +80,7 @@ app.config(["$routeProvider", function ($routeProvider) {
   whenAsync('/register/NDB/:identifier/edit',                     { ...mapView(angularViewWrapper),                    "label":routesLabels.edit,"param":"true","resolveController":true,"documentType":"NDB","resolve":{ ...abschRouteUrls.register_NDB_edit,                                "securized":securize(null,true,true)}}).
   whenAsync('/register/IRCC/:identifier/edit',                    { ...mapView(angularViewWrapper),                    "label":routesLabels.edit,"param":"true","resolveController":true,"documentType":"IRCC","resolve":{ ...abschRouteUrls.register_IRCC_edit,                               "securized":securize(null,true,true)}}).
   whenAsync('/register/CP/:identifier/edit',                      { ...mapView(angularViewWrapper),                    "label":routesLabels.edit,"param":"true","resolveController":true,"documentType":"CP","resolve":{ ...abschRouteUrls.register_CP_edit,                                 "securized":securize(null,true,true)}}).
+  whenAsync('/register/LFO/:identifier/edit',                     { ...mapView(angularViewWrapper),                    "label":routesLabels.edit,"param":"true","resolveController":true,"documentType":"LFO","resolve":{ ...abschRouteUrls.register_LFO_edit,                                "securized":securize(null,true,true)}}).
   whenAsync('/register/PRO/:identifier/edit',                     { ...mapView(angularViewWrapper),                    "label":routesLabels.edit,"param":"true","resolveController":true,"documentType":"PRO","resolve":{ ...abschRouteUrls.register_PRO_edit,                                "securized":securize(null,true,true)}}).
   whenAsync('/register/CPC/:identifier/edit',                     { ...mapView(angularViewWrapper),                    "label":routesLabels.edit,"param":"true","resolveController":true,"documentType":"CPC","resolve":{ ...abschRouteUrls.register_CPC_edit,                                "securized":securize(null,true,true)}}).
   whenAsync('/register/NR/:identifier/edit',                      { ...mapView(angularViewWrapper),                    "label":routesLabels.edit,"param":"true","resolveController":true,"documentType":"NR","resolve":{ ...abschRouteUrls.register_NR_edit,                                 "securized":securize(null,true,true)}}).
@@ -111,6 +114,7 @@ app.config(["$routeProvider", function ($routeProvider) {
   whenAsync('/pdf-templates/contacts/:schema',                    { ...mapView(angularViewWrapper),                    "resolveController":true,"resolveUser":false,"label":routesLabels.absContact,"resolve":{ ...abschRouteUrls.pdf_templates_contacts_schema,                               }}).
   whenAsync('/pdf-templates/checkpoint-communique/:documentId',   { ...mapView(angularViewWrapper),                    "resolveController":true,"resolveUser":false,"label":routesLabels.checkpointCommnunique,"resolve":{ ...abschRouteUrls.pdf_templates_checkpoint_communique_documentId,              }}).
   whenAsync('/pdf-templates/ircc/:documentId',                    { ...mapView(angularViewWrapper),                    "resolveController":true,"resolveUser":false,"label":routesLabels.ircc,"resolve":{ ...abschRouteUrls.pdf_templates_ircc_documentId,                               }}).
+  whenAsync('/explore/:recordType',                     { ...mapView(vueViewWrapper),                         "label": routesLabels.explore, "param": 'true', "resolveController": true, "resolve": { ...abschRouteUrls.explore } }). 
   otherwise({ templateUrl: commonRoutes.baseUrl + "views/shared/404.html", label: "404 Error" });
 
 }]);
